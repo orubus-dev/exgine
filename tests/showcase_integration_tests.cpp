@@ -8,4 +8,14 @@ int main(){using namespace exgine;
  const std::string ppm="P3\n1 1\n255\n180 180 180\n";
  ShowcaseGame game([&](std::string_view uri,std::string&out){if(uri=="scenes/main.scene"){out=scene;return true;}if(uri=="showcase/assets/house.obj"){out=obj;return true;}if(uri=="showcase/assets/house.ppm"){out=ppm;return true;}return false;});
  assert(game.open(manifest));assert(game.start());RenderFrame frame;RenderResult render;for(int i=0;i<180;++i){assert(game.update(1.0/60.0));assert(game.build_frame(frame,render));assert(render.success&&!frame.draws.empty());}
- const auto before=game.metrics();const auto save=game.save();assert(!save.empty());assert(game.restore(save));assert(before.frames==180&&before.rendered_frames==180);assert(before.weather_particles>0&&before.physics_steps>0&&before.ui_widgets>=2);assert(before.audio_sources>=1&&before.draw_calls>0);assert(before.procedural_animation_updates==180);assert(before.procedural_audio_events>0);assert(before.valid());return 0;}
+ const auto before=game.metrics();const auto save=game.save();assert(!save.empty());assert(game.restore(save));assert(before.frames==180&&before.rendered_frames==180);assert(before.weather_particles>0&&before.physics_steps>0&&before.ui_widgets>=2);assert(before.audio_sources>=1&&before.draw_calls>0);assert(before.procedural_animation_updates==180);assert(before.procedural_audio_events>0);assert(before.valid());
+ auto truncated=save;
+ truncated.pop_back();
+ assert(!game.restore(truncated));
+ assert(game.update(1.0/60.0));
+ assert(game.build_frame(frame,render));
+ assert(render.success && !frame.draws.empty());
+ assert(game.restore(save));
+ assert(game.ready());
+ return 0;
+}
